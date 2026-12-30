@@ -8,3 +8,5 @@
 1. Require seven manual points per ear and a user-specified coin diameter, since coin sizes vary. Image-plane canal coordinates are relative to the first width mark. No automatic anatomical inference. Memory only, deletion closes the bitmap and clears derived values.
 
 2. CIPIC release 1.1, 35 complete human records after excluding KEMAR and missing dimensions. Compare left/right d3 and d1 in mm. Rank by RMS difference. Each WAV packs three 200-frame stereo impulse responses in left/front/right order, normalized together. Load the entire set on the spatial page to avoid revealing the nearest IDs to the host. Resample individual impulses in Web Audio.
+
+6. Only three fetched Headphones.com reviews have editorial paraphrases. Each is linked directly. Others have external search links, with no automated scraping or generated claims. No current price or review API.

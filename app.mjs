@@ -4,7 +4,7 @@ let base=-1,budget="",owned=0
 import {hz,round} from './model.mjs'
 import * as sound from './audio.mjs'
 const $=s=>document.querySelector(s), main=$('main')
-const pages={test:'Sound test',match:'Match',tune:'Tune',scan:'Ear scan',space:'Spatial'}
+const pages={test:'Sound test',match:'Match',tune:'Tune',scan:'Ear scan',space:'Spatial',library:'Reviews'}
 let gains=[],trial=round(),step=0,vol=.035,fileName=''
 const heading=(tag,title,copy)=>'<span class="tag">'+tag+'</span><h1>'+title+'</h1><p>'+copy+'</p>'
 function chart(y){
@@ -57,7 +57,7 @@ function render(){
  halt()
  const page=location.hash.slice(1)||'test'
  $('nav').innerHTML=Object.entries(pages).map(([key,title])=>'<a class="'+(key===page?'active':'')+'" href="#'+key+'">'+title+'</a>').join('')
- ;({test,match,tune,scan,space}[page]||test)()
+ ;({test,match,tune,scan,space,library}[page]||test)()
  window.scrollTo(0,0)
 }
 window.onhashchange=render
@@ -88,7 +88,6 @@ function results(){
  })
  document.querySelectorAll('[data-tune]').forEach(b=>b.onclick=()=>{owned=+b.dataset.tune;location.hash='tune'})
 }
-function reviews(){return ''}
 import {eq} from './model.mjs'
 function tune(){
  const m=items[owned], preset=eq(m,goal())
@@ -178,5 +177,12 @@ async function space(){
    try{await sound.demo(best[b.dataset.s].bytes,+b.dataset.d,vol)}catch{halt();box.querySelector('output').textContent='Audio unavailable in this browser.'}
   })
  }catch{dataset=null;box.textContent='Spatial data unavailable. Reload and try again.'}
+}
+function reviews(m){
+ const note=m.review&&m.source?'<p>'+esc(m.review)+'</p><a href="'+esc(m.source)+'" rel="noreferrer" target="_blank">Headphones.com review ↗</a>':'<p>Review summary unknown.</p>'
+ return '<div class="reviews">'+note+' <a href="https://www.google.com/search?q='+encodeURIComponent('"'+m.name+'" IEM review')+'" rel="noreferrer" target="_blank">Search reviews ↗</a></div>'
+}
+function library(){
+ main.innerHTML=heading('Reading room','Reviews.','Short notes from linked reviews. Search links open a separate site and contain the model name only.')+'<div class="grid">'+items.map(m=>'<article class="card"><h3>'+esc(m.name)+'</h3>'+reviews(m)+'</article>').join('')+'</div>'
 }
 render()

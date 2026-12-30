@@ -28,3 +28,7 @@ for(const s of subjects){
  assert.equal(b.length,2444);assert.equal(b.readUInt32LE(24),44100)
  assert.equal(nearest(subjects,[s.mm.slice(0,2),s.mm.slice(2)])[0].distance,0)
 }
+for(const m of data){
+ assert.ok(m.db.length===5&&m.db.every(Number.isFinite))
+ if(m.review||m.usd!=null)assert.ok(m.source.startsWith('https://headphones.com/blogs/reviews/'))
+}
