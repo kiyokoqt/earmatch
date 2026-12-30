@@ -20,3 +20,8 @@ export function rank(items,goal,ears,budget){
   return {item,id,error,gap,tier,score:error+Math.max(0,-gap)*.6}
  }).sort((a,b)=>a.tier-b.tier||a.score-b.score)
 }
+export function eq(item,goal){
+ const gains=goal.map((g,i)=>+Math.max(-6,Math.min(6,g-item.db[i])).toFixed(1))
+ const pre=-gains.reduce((s,g)=>s+Math.max(0,g),0)
+ return {gains,text:['Preamp: '+pre.toFixed(1)+' dB',...hz.map((f,i)=>'Filter '+(i+1)+': ON PK Fc '+f+' Hz Gain '+gains[i]+' dB Q 1.40')].join('\n')}
+}

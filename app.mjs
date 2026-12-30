@@ -4,7 +4,7 @@ let base=-1,budget="",owned=0
 import {hz,round} from './model.mjs'
 import * as sound from './audio.mjs'
 const $=s=>document.querySelector(s), main=$('main')
-const pages={test:'Sound test',match:'Match'}
+const pages={test:'Sound test',match:'Match',tune:'Tune'}
 let gains=[],trial=round(),step=0,vol=.035,fileName=''
 const heading=(tag,title,copy)=>'<span class="tag">'+tag+'</span><h1>'+title+'</h1><p>'+copy+'</p>'
 function chart(y){
@@ -57,11 +57,10 @@ function render(){
  halt()
  const page=location.hash.slice(1)||'test'
  $('nav').innerHTML=Object.entries(pages).map(([key,title])=>'<a class="'+(key===page?'active':'')+'" href="#'+key+'">'+title+'</a>').join('')
- ;({test,match}[page]||test)()
+ ;({test,match,tune}[page]||test)()
  window.scrollTo(0,0)
 }
 window.onhashchange=render
-render()
 
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const names=()=>items.map((m,i)=>'<option value="'+i+'">'+esc(m.name)+'</option>').join('')
@@ -90,3 +89,13 @@ function results(){
  document.querySelectorAll('[data-tune]').forEach(b=>b.onclick=()=>{owned=+b.dataset.tune;location.hash='tune'})
 }
 function reviews(){return ''}
+import {eq} from './model.mjs'
+function tune(){
+ const m=items[owned], preset=eq(m,goal())
+ main.innerHTML=heading('Parametric EQ','Tune your pair.',gains.length===5?'Your listening preference is applied to the selected test reference.':'Preview only. Complete the blind test for a personal target.')+
+ '<div class="grid"><section class="card"><label>Owned IEM<select id="owned">'+names()+'</select></label>'+baseline()+chart(preset.gains)+'<p>Approximate gain in dB. Five peaks limited to ±6 dB each. Conservative preamp accounts for overlapping boosts.</p></section><section class="card"><h3>Equalizer APO</h3><pre>'+preset.text+'</pre><a class="btn primary" download="EarMatch-'+esc(m.name)+'.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(preset.text)+'">Export EQ ↓</a></section></div>'
+ $('#base').value=base;$('#owned').value=owned
+ $('#base').onchange=e=>{base=+e.target.value;tune()}
+ $('#owned').onchange=e=>{owned=+e.target.value;tune()}
+}
+render()

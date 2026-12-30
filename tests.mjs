@@ -13,3 +13,6 @@ const ref=target(data,0,[])
 assert.equal(rank(data,ref,[],0)[0].error,0)
 assert.equal(rank(data,ref,[],25)[0].item.name,'Moondrop Chu')
 assert.equal(rank([{db:ref,shellMm:[18,20]}],ref,[[16,22]],0)[0].gap,-2)
+import {eq} from './model.mjs'
+assert.deepEqual(eq(data[0],ref).gains,[0,0,0,0,0])
+assert.match(eq(data[0],ref.map(x=>x+20)).text,/Preamp: -30.0 dB/)
