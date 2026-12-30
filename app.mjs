@@ -1,7 +1,10 @@
+import {target,rank} from "./model.mjs"
+const items=await fetch("data/iems.json").then(r=>r.json()), ears=[null,null]
+let base=-1,budget="",owned=0
 import {hz,round} from './model.mjs'
 import * as sound from './audio.mjs'
 const $=s=>document.querySelector(s), main=$('main')
-const pages={test:'Sound test'}
+const pages={test:'Sound test',match:'Match'}
 let gains=[],trial=round(),step=0,vol=.035,fileName=''
 const heading=(tag,title,copy)=>'<span class="tag">'+tag+'</span><h1>'+title+'</h1><p>'+copy+'</p>'
 function chart(y){
@@ -54,8 +57,36 @@ function render(){
  halt()
  const page=location.hash.slice(1)||'test'
  $('nav').innerHTML=Object.entries(pages).map(([key,title])=>'<a class="'+(key===page?'active':'')+'" href="#'+key+'">'+title+'</a>').join('')
- ;({test}[page]||test)()
+ ;({test,match}[page]||test)()
  window.scrollTo(0,0)
 }
 window.onhashchange=render
 render()
+
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const names=()=>items.map((m,i)=>'<option value="'+i+'">'+esc(m.name)+'</option>').join('')
+const goal=()=>target(items,base,gains.length===5?gains:[])
+function baseline(){
+ return '<label>Headphones used for test<select id="base"><option value="-1">Unknown · use catalogue median</option>'+names()+'</select></label>'
+}
+function match(){
+ main.innerHTML=heading('Catalogue','Find a closer match.',gains.length===5?'Ranked against your five listening choices, refined over ten comparisons.':'Preview using the catalogue median or selected reference. Finish the sound test to personalize.')+
+ '<div class="grid">'+baseline()+'<label>Budget in USD · optional<input id="budget" type="number" min="0" placeholder="Any budget" value="'+budget+'"></label></div><p>Prices are historical review figures or your own entries. Within budget comes first, then unknown, then over. Lower sound error is closer. Fit uses the smaller measured ear on each axis.</p><div class="row"><a href="#test">Sound test →</a><a href="#scan">Measure ears →</a></div><div class="grid" id="results"></div>'
+ $('#base').value=base
+ $('#base').onchange=e=>{base=+e.target.value;results()}
+ $('#budget').oninput=e=>{budget=e.target.value;results()}
+ results()
+}
+function results(){
+ $('#results').innerHTML=rank(items,goal(),ears.filter(Boolean),+budget).map(({item:m,id,error,gap,tier},i)=>
+ '<article class="card"><div class="row"><small>#'+(i+1)+' / '+error.toFixed(2)+' dB RMS error</small><b>'+(m.usd==null?'Price unknown':'$'+m.usd)+'</b></div><h3>'+esc(m.name)+'</h3><p>'+(tier===2?'Above budget. ':tier===1?'Budget uncertain. ':budget>0?'Within budget. ':'')+(gap==null?'Comfort unknown · '+(!m.shellMm?'missing shell dimensions':'scan needed'):(gap<0?'Possible pressure':'May fit')+' · '+gap.toFixed(1)+' mm minimum clearance')+'</p><p>Confidence · '+(base>=0&&gains.length===5&&ears.filter(Boolean).length===2&&gap!=null&&(!budget||m.usd!=null)?'moderate':'low')+' · '+(gains.length!==5?'no completed test':base<0?'assumed reference':'five sample points')+'</p><button data-tune="'+id+'">Tune this IEM ↗</button><details><summary>Price & shell details</summary><p>'+(m.source?'<a href="'+m.source+'" target="_blank" rel="noreferrer">Review price source</a>':'Published price unknown')+'. Enter your own figures for this session.</p><form data-id="'+id+'">'+['Price USD','Shell width mm','Shell height mm'].map((l,k)=>'<label>'+l+'<input type="number" step="any" min=".01" placeholder="Unknown" value="'+([m.usd,...(m.shellMm||[])][k]??'')+'"></label>').join('')+'<button>Update ranking</button></form></details>'+reviews(m)+'</article>').join('')
+ document.querySelectorAll('form[data-id]').forEach(f=>f.onsubmit=e=>{
+  e.preventDefault()
+  const [price,w,h]=Array.from(f.querySelectorAll('input'),x=>+x.value)
+  if(!!w!==!!h)return alert('Enter both shell dimensions or leave both blank.')
+  const m=items[f.dataset.id]
+  m.usd=price||null;m.shellMm=w?[w,h]:null;results()
+ })
+ document.querySelectorAll('[data-tune]').forEach(b=>b.onclick=()=>{owned=+b.dataset.tune;location.hash='tune'})
+}
+function reviews(){return ''}

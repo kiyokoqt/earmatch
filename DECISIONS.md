@@ -1,2 +1,4 @@
 # Decisions
 3. Static ES modules, no account or persistence. Randomize A/B independently and halve a ±6 dB interval twice per band, centering on ties. Loop the same recording from its beginning. Five Q 1.4 peaks are quick to audition but interact. No loudness matching or reference calibration. Low initial digital gain cannot guarantee ear level.
+
+4. Derive relative curves from Paul Wasabii’s matched L/R measurements, normalized at 1 kHz and averaged in dB. No single-channel substitutions. Median per band if reference unknown. Rank within price groups by RMS error plus 0.6 per mm of maximum shell overshoot. This penalty is a heuristic. No fit penalty for missing inputs and no prediction of seal, nozzle angle or depth. Confidence reflects coverage only. No verified shells bundled. Prices are archival US dollar figures from linked reviews.

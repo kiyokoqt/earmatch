@@ -5,3 +5,18 @@ export function round(lo=-6,hi=6,flip=Math.random()<.5){
  if(flip)pair.reverse()
  return {pair,choose:i=>i===2?[(lo+mid)/2,(mid+hi)/2]:pair[i]<mid?[lo,mid]:[mid,hi]}
 }
+export function target(items,base,gains){
+ return hz.map((_,i)=>{
+  const a=items.map(x=>x.db[i]).sort((a,b)=>a-b),k=Math.floor(a.length/2)
+  return (items[base]?.db[i]??(a[k]+a[a.length-1-k])/2)+(gains[i]||0)
+ })
+}
+export function rank(items,goal,ears,budget){
+ return items.map((item,id)=>{
+  const error=Math.sqrt(item.db.reduce((s,x,i)=>s+(x-goal[i])**2,0)/hz.length)
+  const gap=ears.length&&item.shellMm?Math.min(...ears.flatMap(e=>item.shellMm.map((d,j)=>e[j]-d))):null
+  const over=budget>0&&item.usd!=null&&item.usd>budget
+  const tier=budget>0?(item.usd==null?1:over?2:0):0
+  return {item,id,error,gap,tier,score:error+Math.max(0,-gap)*.6}
+ }).sort((a,b)=>a.tier-b.tier||a.score-b.score)
+}

@@ -1,0 +1,197 @@
+[
+  {
+    "name": "7Hz Salnotes Zero",
+    "db": [
+      2.93,
+      -1.02,
+      5.13,
+      8.43,
+      6.72
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "7Hz Salnotes Dioko",
+    "db": [
+      1.59,
+      -1.95,
+      5.83,
+      1.07,
+      11.3
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "7Hz Timeless",
+    "db": [
+      5.6,
+      0.05,
+      6.95,
+      4.0,
+      9.5
+    ],
+    "usd": 220,
+    "shellMm": null,
+    "source": "https://headphones.com/blogs/reviews/7hz-timeless-review-uncovering-a-real-hidden-gem"
+  },
+  {
+    "name": "Moondrop Aria",
+    "db": [
+      6.56,
+      0.5,
+      4.95,
+      7.89,
+      5.94
+    ],
+    "usd": 80,
+    "shellMm": null,
+    "source": "https://headphones.com/blogs/reviews/moondrop-aria-2021-review-masterclass-in-accessibility"
+  },
+  {
+    "name": "Moondrop Chu",
+    "db": [
+      2.5,
+      -1.06,
+      5.67,
+      7.88,
+      8.17
+    ],
+    "usd": 20,
+    "shellMm": null,
+    "source": "https://headphones.com/blogs/reviews/moondrop-chu-review"
+  },
+  {
+    "name": "Moondrop Aria Snow",
+    "db": [
+      2.68,
+      -0.51,
+      5.65,
+      7.23,
+      6.14
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Moondrop Stellaris",
+    "db": [
+      2.9,
+      -1.8,
+      10.79,
+      2.78,
+      10.24
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "DUNU SA6",
+    "db": [
+      2.49,
+      -3.04,
+      3.91,
+      5.41,
+      4.24
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "DUNU EST112",
+    "db": [
+      2.79,
+      -0.7,
+      6.45,
+      2.74,
+      6.34
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Tanchjim Ola",
+    "db": [
+      0.98,
+      -0.18,
+      7.28,
+      4.28,
+      4.65
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Tanchjim Oxygen",
+    "db": [
+      5.35,
+      0.1,
+      7.05,
+      7.55,
+      7.45
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Tangzu Heyday",
+    "db": [
+      4.1,
+      -0.93,
+      6.83,
+      4.21,
+      8.56
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Tangzu Waner",
+    "db": [
+      4.67,
+      -0.26,
+      6.42,
+      6.28,
+      6.76
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Truthear Hola",
+    "db": [
+      5.13,
+      0.0,
+      4.33,
+      7.45,
+      4.3
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Kiwi Ears Orchestra Lite",
+    "db": [
+      3.41,
+      -1.58,
+      5.14,
+      2.35,
+      0.26
+    ],
+    "usd": null,
+    "shellMm": null
+  },
+  {
+    "name": "Kiwiears Cadenza",
+    "db": [
+      5.38,
+      -0.33,
+      5.75,
+      8.29,
+      5.82
+    ],
+    "usd": null,
+    "shellMm": null
+  }
+]
