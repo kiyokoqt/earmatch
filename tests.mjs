@@ -20,3 +20,11 @@ import {measure} from './model.mjs'
 const marks=[[0,0],[100,0],[10,0],[90,0],[0,0],[0,70],[40,30]]
 assert.deepEqual(measure(marks,25),[20,17.5,7.5,7.5])
 assert.equal(measure(marks,0),null)
+import {nearest} from './model.mjs'
+const subjects=JSON.parse(readFileSync('data/subjects.json'))
+assert.equal(subjects.length,35)
+for(const s of subjects){
+ const b=readFileSync('data/'+s.id+'.wav')
+ assert.equal(b.length,2444);assert.equal(b.readUInt32LE(24),44100)
+ assert.equal(nearest(subjects,[s.mm.slice(0,2),s.mm.slice(2)])[0].distance,0)
+}

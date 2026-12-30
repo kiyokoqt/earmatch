@@ -4,7 +4,7 @@ let base=-1,budget="",owned=0
 import {hz,round} from './model.mjs'
 import * as sound from './audio.mjs'
 const $=s=>document.querySelector(s), main=$('main')
-const pages={test:'Sound test',match:'Match',tune:'Tune',scan:'Ear scan'}
+const pages={test:'Sound test',match:'Match',tune:'Tune',scan:'Ear scan',space:'Spatial'}
 let gains=[],trial=round(),step=0,vol=.035,fileName=''
 const heading=(tag,title,copy)=>'<span class="tag">'+tag+'</span><h1>'+title+'</h1><p>'+copy+'</p>'
 function chart(y){
@@ -57,7 +57,7 @@ function render(){
  halt()
  const page=location.hash.slice(1)||'test'
  $('nav').innerHTML=Object.entries(pages).map(([key,title])=>'<a class="'+(key===page?'active':'')+'" href="#'+key+'">'+title+'</a>').join('')
- ;({test,match,tune,scan}[page]||test)()
+ ;({test,match,tune,scan,space}[page]||test)()
  window.scrollTo(0,0)
 }
 window.onhashchange=render
@@ -152,5 +152,31 @@ function scan(){
   buttons[1].onclick=()=>{erase(i);scan()}
   update()
  })
+}
+import {nearest} from './model.mjs'
+let dataset
+async function space(){
+ main.innerHTML=heading('Spatial audio','Compare three listeners.','CIPIC measured how sound reaches each ear. Listen on stereo headphones with other spatial effects off. Choose a direction and compare the same noise across subjects.')
+ if(!ears.every(Boolean)){
+  main.innerHTML+='<a class="btn primary" href="#scan">Measure both ears first →</a>'
+  return
+ }
+ main.innerHTML+='<section class="card" id="demo">Loading all subjects locally…</section>'
+ const box=$('#demo')
+ try{
+  dataset??=fetch('data/subjects.json').then(r=>r.json()).then(rows=>Promise.all(rows.map(async s=>{
+   const bytes=await fetch('data/'+s.id+'.wav').then(r=>r.arrayBuffer())
+   if(bytes.byteLength!==2444)throw Error()
+   return {...s,bytes}
+  })))
+  const best=nearest(await dataset,ears)
+  if(!box.isConnected)return
+  box.innerHTML='<p>Closest first by RMS difference across four concha dimensions. A proxy for anatomy, not a personal HRTF. Head shape and canal position are excluded.</p>'+controls()+best.map((s,i)=>'<div class="row subject"><div><small>0'+(i+1)+' · '+s.distance.toFixed(1)+' mm RMS</small><h3>CIPIC subject '+s.id+'</h3></div><div class="row">'+['Left','Front','Right'].map((d,k)=>'<button data-s="'+i+'" data-d="'+k+'">▷ '+d+'</button>').join('')+'</div></div>').join('')
+  bind()
+  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{
+   halt();b.classList.add('playing')
+   try{await sound.demo(best[b.dataset.s].bytes,+b.dataset.d,vol)}catch{halt();box.querySelector('output').textContent='Audio unavailable in this browser.'}
+  })
+ }catch{dataset=null;box.textContent='Spatial data unavailable. Reload and try again.'}
 }
 render()

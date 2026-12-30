@@ -32,3 +32,8 @@ export function measure(points,diameter){
  const scale=diameter/dist(0)
  return [dist(2)*scale,dist(4)*scale,...points[6].map((x,i)=>(x-points[2][i])*scale)]
 }
+export function nearest(subjects,ears){
+ if(!ears.every(Boolean))return []
+ const mm=ears.flatMap(e=>e.slice(0,2))
+ return subjects.map(s=>({...s,distance:Math.sqrt(s.mm.reduce((a,x,i)=>a+(x-mm[i])**2,0)/4)})).sort((a,b)=>a.distance-b.distance).slice(0,3)
+}

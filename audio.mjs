@@ -52,3 +52,14 @@ export async function play(gains,v,ir){
  node.connect(level);level.connect(ctx.destination)
  volume(v);source.start()
 }
+export async function demo(bytes,direction,v){
+ const id=++token
+ stop()
+ await init()
+ // Decode a standalone 200-frame segment at the playback device's sample rate.
+ const segment=bytes.slice(0,844),view=new DataView(segment)
+ view.setUint32(4,836,true);view.setUint32(40,800,true)
+ new Uint8Array(segment,44).set(new Uint8Array(bytes,44+direction*800,800))
+ const ir=await ctx.decodeAudioData(segment)
+ if(id===token)await play([],v,ir)
+}
