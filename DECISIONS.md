@@ -10,3 +10,5 @@
 2. CIPIC release 1.1, 35 complete human records after excluding KEMAR and missing dimensions. Compare left/right d3 and d1 in mm. Rank by RMS difference. Each WAV packs three 200-frame stereo impulse responses in left/front/right order, normalized together. Load the entire set on the spatial page to avoid revealing the nearest IDs to the host. Resample individual impulses in Web Audio.
 
 6. Only three fetched Headphones.com reviews have editorial paraphrases. Each is linked directly. Others have external search links, with no automated scraping or generated claims. No current price or review API.
+
+Publication. GitHub Pages uses a dedicated repository, static assets only, no telemetry or credentials. Session memory rather than local storage. Netlify and Vercel use the same allowlisted output. No dependencies in the runtime. Use the browser camera file picker for secure mobile capture.
