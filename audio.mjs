@@ -14,7 +14,9 @@ function init() {
   ctx ??= new AudioContext();
   return ctx.resume();
 }
+let loadVersion = 0;
 export async function load(f) {
+  const version = ++loadVersion;
   stop();
   if (!f) {
     file = null;
@@ -23,7 +25,10 @@ export async function load(f) {
   file = null;
   if (f.size > 40e6) throw Error("Choose an audio file under 40 MB.");
   await init();
-  file = await ctx.decodeAudioData(await f.arrayBuffer());
+  const decoded = await ctx.decodeAudioData(await f.arrayBuffer());
+  if (version !== loadVersion) return false;
+  file = decoded;
+  return true;
 }
 function pink() {
   const b = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
@@ -63,6 +68,12 @@ export async function play(gains, v, ir) {
   }
   if (ir) {
     const conv = ctx.createConvolver();
+    // Preserve left/right differences. Browser auto-normalization makes short HRIRs extremely quiet.
+    conv.normalize = false;
+    const channels = [ir.getChannelData(0), ir.getChannelData(1)];
+    const energy = channels.map((a) => a.reduce((s, x) => s + x * x, 0));
+    const scale = 1 / Math.sqrt(Math.max(...energy, 1e-9));
+    for (const a of channels) for (let i = 0; i < a.length; i++) a[i] *= scale;
     conv.buffer = ir;
     node.connect(conv);
     node = conv;

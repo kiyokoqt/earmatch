@@ -123,13 +123,20 @@ function test() {
     if (!f) return;
     halt();
     fileName = "";
-    $("#now").textContent = "Loading…";
+    const label = $("#now");
+    label.textContent = "Loading…";
+    document
+      .querySelectorAll(".listen,.pick")
+      .forEach((b) => (b.disabled = true));
+    heard.clear();
     try {
-      await sound.load(f);
+      if (!(await sound.load(f))) return;
       fileName = f.name;
     } catch {
-      if ($("#now"))
+      if (label.isConnected) {
+        test();
         $("#now").textContent = "Unsupported file. Using pink noise.";
+      }
       return;
     }
     if ($("#now")) test();

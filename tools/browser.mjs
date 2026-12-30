@@ -30,6 +30,24 @@ try {
         p.url(),
       );
     };
+    await p.addInitScript(() => {
+      const original = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function (dest, ...args) {
+        if (dest instanceof AudioDestinationNode) {
+          window.meter = this.context.createAnalyser();
+          original.call(this, window.meter);
+        }
+        return original.call(this, dest, ...args);
+      };
+    });
+    const signal = async () => {
+      await p.waitForTimeout(220);
+      return p.evaluate(() => {
+        const a = new Float32Array(window.meter.fftSize);
+        window.meter.getFloatTimeDomainData(a);
+        return Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length);
+      });
+    };
     await p.goto(url);
     await check(".hero");
     const png = await p.screenshot({ path: "/tmp/earmatch-" + width + ".png" });
@@ -62,14 +80,11 @@ try {
     await p.click('nav a[href="#scan"]');
     await check("#scans");
     for (const c of await p.locator("#scans section").all()) {
-      await c
-        .locator("[type=file]")
-        .first()
-        .setInputFiles({
-          buffer: png,
-          mimeType: "image/png",
-          name: "fixture.png",
-        });
+      await c.locator("[type=file]").first().setInputFiles({
+        buffer: png,
+        mimeType: "image/png",
+        name: "fixture.png",
+      });
       await c.locator("[type=number]").fill("25");
       const cv = c.locator("canvas");
       await cv.waitFor();
@@ -91,7 +106,9 @@ try {
     assert.equal(await p.locator(".subject").count(), 3);
     for (const b of await p.locator("[data-s]").all()) {
       await b.click();
-      await p.waitForTimeout(100);
+      const rms = await signal();
+      console.log("Spatial RMS", rms);
+      assert.ok(rms > 0.0002 && rms < 0.1);
     }
     assert.equal(await p.locator("output").textContent(), "");
     await p.click("#stop");
