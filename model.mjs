@@ -25,3 +25,10 @@ export function eq(item,goal){
  const pre=-gains.reduce((s,g)=>s+Math.max(0,g),0)
  return {gains,text:['Preamp: '+pre.toFixed(1)+' dB',...hz.map((f,i)=>'Filter '+(i+1)+': ON PK Fc '+f+' Hz Gain '+gains[i]+' dB Q 1.40')].join('\n')}
 }
+export function measure(points,diameter){
+ if(points.length!==7||!(diameter>0))return null
+ const dist=i=>Math.hypot(...points[i].map((v,j)=>v-points[i+1][j]))
+ if([0,2,4].some(i=>dist(i)<3))return null
+ const scale=diameter/dist(0)
+ return [dist(2)*scale,dist(4)*scale,...points[6].map((x,i)=>(x-points[2][i])*scale)]
+}

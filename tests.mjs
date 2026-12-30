@@ -16,3 +16,7 @@ assert.equal(rank([{db:ref,shellMm:[18,20]}],ref,[[16,22]],0)[0].gap,-2)
 import {eq} from './model.mjs'
 assert.deepEqual(eq(data[0],ref).gains,[0,0,0,0,0])
 assert.match(eq(data[0],ref.map(x=>x+20)).text,/Preamp: -30.0 dB/)
+import {measure} from './model.mjs'
+const marks=[[0,0],[100,0],[10,0],[90,0],[0,0],[0,70],[40,30]]
+assert.deepEqual(measure(marks,25),[20,17.5,7.5,7.5])
+assert.equal(measure(marks,0),null)

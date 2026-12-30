@@ -4,7 +4,7 @@ let base=-1,budget="",owned=0
 import {hz,round} from './model.mjs'
 import * as sound from './audio.mjs'
 const $=s=>document.querySelector(s), main=$('main')
-const pages={test:'Sound test',match:'Match',tune:'Tune'}
+const pages={test:'Sound test',match:'Match',tune:'Tune',scan:'Ear scan'}
 let gains=[],trial=round(),step=0,vol=.035,fileName=''
 const heading=(tag,title,copy)=>'<span class="tag">'+tag+'</span><h1>'+title+'</h1><p>'+copy+'</p>'
 function chart(y){
@@ -57,7 +57,7 @@ function render(){
  halt()
  const page=location.hash.slice(1)||'test'
  $('nav').innerHTML=Object.entries(pages).map(([key,title])=>'<a class="'+(key===page?'active':'')+'" href="#'+key+'">'+title+'</a>').join('')
- ;({test,match,tune}[page]||test)()
+ ;({test,match,tune,scan}[page]||test)()
  window.scrollTo(0,0)
 }
 window.onhashchange=render
@@ -97,5 +97,60 @@ function tune(){
  $('#base').value=base;$('#owned').value=owned
  $('#base').onchange=e=>{base=+e.target.value;tune()}
  $('#owned').onchange=e=>{owned=+e.target.value;tune()}
+}
+import {measure} from './model.mjs'
+const fresh=()=>({points:[],diameter:'',image:null})
+const photos=[fresh(),fresh()]
+function erase(i){
+ photos[i].image?.close()
+ photos[i]=fresh();ears[i]=null
+}
+const prompts=['Coin · first edge','Coin · opposite edge through centre','Lower ear bowl · left edge','Lower ear bowl · right edge','Lower ear bowl · top','Lower ear bowl · bottom','Canal entrance · centre']
+function scan(){
+ main.innerHTML=heading('Local only','Measure each ear.','Take each photo square-on with a coin beside the ear in the same plane. Enter its measured diameter. Mark the lower bowl around the canal (cavum concha). Tap the requested edges in order.')+'<div class="grid" id="scans"></div><div class="row"><a class="btn primary" href="#space">Compare spatial audio →</a><a href="#match">Check fit →</a></div>'
+ photos.forEach((photo,i)=>{
+  const card=document.createElement('section')
+  card.className='card'
+  card.innerHTML='<h2>'+(i?'Right':'Left')+' ear</h2><label>Choose a photo<input type="file" accept="image/*"></label><label>Use camera<input type="file" accept="image/*" capture="environment"></label><label>Coin diameter in mm<input type="number" min="0.1" step="any" value="'+photo.diameter+'"></label><strong></strong><canvas hidden></canvas><output></output><div class="row"><button>Undo mark</button><button>Delete photo</button></div>'
+  $('#scans').append(card)
+  const canvas=card.querySelector('canvas'),ctx=canvas.getContext('2d'),msg=card.querySelector('output'),buttons=card.querySelectorAll('button')
+  function update(){
+   const pts=photo.points,img=photo.image
+   ears[i]=measure(pts,photo.diameter)
+   buttons[0].disabled=!pts.length
+   buttons[1].disabled=!img
+   if(!img)return
+   canvas.hidden=false;canvas.width=img.width;canvas.height=img.height
+   ctx.drawImage(img,0,0)
+   const r=canvas.width/80
+   pts.forEach(([x,y],k)=>{
+    ctx.fillStyle=ctx.strokeStyle=['#ccff5d','#5beeff','#ffbd60','#ff72db'][k>>1]
+    ctx.lineWidth=r*.5
+    if(k%2){ctx.beginPath();ctx.moveTo(...pts[k-1]);ctx.lineTo(x,y);ctx.stroke()}
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+    ctx.strokeStyle='#102e2d';ctx.lineWidth=r*.25;ctx.stroke()
+   })
+   card.querySelector('strong').textContent=pts.length<7?(pts.length+1)+'/7 · '+prompts[pts.length]:'Marks complete'
+   msg.textContent=ears[i]?'Approx. '+ears[i].slice(0,2).map(n=>n.toFixed(1)).join(' × ')+' mm (width × height). Canal offset from left mark (right, down) '+ears[i].slice(2).map(n=>n.toFixed(1)).join(', ')+' mm.':pts.length===7?'Check coin diameter and distinct endpoints.':''
+  }
+  card.querySelectorAll('[type=file]').forEach(input=>input.onchange=async()=>{
+   const f=input.files[0];if(!f)return
+   input.value=''
+   try{
+    const img=await createImageBitmap(f)
+    if(photos[i]!==photo||!card.isConnected){img.close();return}
+    photo.image?.close();photo.image=img;photo.points=[];update()
+   }catch{msg.textContent='Cannot read this image. Try JPEG or PNG.'}
+  })
+  card.querySelector('[type=number]').oninput=e=>{photo.diameter=e.target.value;update()}
+  canvas.onclick=e=>{
+   if(photo.points.length===7)return
+   const b=canvas.getBoundingClientRect()
+   photo.points.push([(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height]);update()
+  }
+  buttons[0].onclick=()=>{photo.points.pop();update()}
+  buttons[1].onclick=()=>{erase(i);scan()}
+  update()
+ })
 }
 render()

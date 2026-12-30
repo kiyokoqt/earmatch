@@ -4,3 +4,5 @@
 4. Derive relative curves from Paul Wasabii’s matched L/R measurements, normalized at 1 kHz and averaged in dB. No single-channel substitutions. Median per band if reference unknown. Rank within price groups by RMS error plus 0.6 per mm of maximum shell overshoot. This penalty is a heuristic. No fit penalty for missing inputs and no prediction of seal, nozzle angle or depth. Confidence reflects coverage only. No verified shells bundled. Prices are archival US dollar figures from linked reviews.
 
 5. Export plain Equalizer APO syntax. Direct differences at five centres with capped boosts and cuts, no inversion of notches. Preamp subtracts the sum of positive gains. Actual response depends on insertion and filter overlap.
+
+1. Require seven manual points per ear and a user-specified coin diameter, since coin sizes vary. Image-plane canal coordinates are relative to the first width mark. No automatic anatomical inference. Memory only, deletion closes the bitmap and clears derived values.
